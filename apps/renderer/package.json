@@ -1,0 +1,22 @@
+{
+  "name": "@lesson-video-studio/renderer",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "render:sample": "tsx src/render-sample.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.271",
+    "@remotion/renderer": "^4.0.271",
+    "remotion": "^4.0.271",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.6",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

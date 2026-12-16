@@ -1,0 +1,18 @@
+{
+  "name": "lesson-video-studio",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @lesson-video-studio/studio",
+    "build": "npm run build --workspace @lesson-video-studio/studio",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "render:sample": "npm run render:sample --workspace @lesson-video-studio/renderer"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
