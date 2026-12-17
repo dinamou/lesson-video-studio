@@ -80,3 +80,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unexpected audio generation error." }, { status: 500 });
   }
 }
+
+
+export async function GET() {
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "ElevenLabs is not configured." }, { status: 503 });
+  try {
+    const response = await fetch("https://api.elevenlabs.io/v1/voices", {
+      headers: { "xi-api-key": apiKey, "Accept": "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!response.ok) return NextResponse.json({ error: "Could not load ElevenLabs voices. Check the API key and account access." }, { status: 502 });
+    const data = await response.json() as { voices?: Array<{ voice_id: string; name: string; category?: string; labels?: Record<string, string> }> };
+    return NextResponse.json({
+      voices: (data.voices || []).map(voice => ({
+        voiceId: voice.voice_id,
+        name: voice.name,
+        category: voice.category || "voice",
+        labels: voice.labels || {}
+      }))
+    });
+  } catch {
+    return NextResponse.json({ error: "Could not connect to ElevenLabs." }, { status: 502 });
+  }
+}
