@@ -10,3 +10,6 @@
 .audio-actions .voice-button{display:inline-flex;align-items:center;gap:8px}
 .audio-actions .voice-button:disabled{opacity:.6;cursor:wait}
 .audio-player{width:100%;height:36px;max-width:100%}
+
+.voice-select{width:100%;max-width:100%;border:1px solid #e3e8e3;border-radius:10px;background:#fff;color:#34453b;padding:9px 11px;font:inherit;font-size:12px;outline-offset:2px}
+.voice-select:focus{border-color:#80aa8d}
