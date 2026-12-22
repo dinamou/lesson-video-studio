@@ -1,0 +1,44 @@
+# FHAM AI Video Studio - local renderer launcher
+# Run from the repository root in Windows PowerShell.
+$ErrorActionPreference = "Stop"
+
+if (-not (Test-Path "apps/renderer/src/server.ts")) {
+  throw "Run this script from the lesson-video-studio repository root."
+}
+
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+  throw "Node.js 22 or newer is required. Install it from https://nodejs.org/ and reopen PowerShell."
+}
+if (-not (Get-Command cloudflared -ErrorAction SilentlyContinue)) {
+  throw "cloudflared is required. Install it with: winget install --id Cloudflare.cloudflared"
+}
+
+if (-not $env:FHAM_RENDER_SERVICE_TOKEN) {
+  $secureBytes = New-Object byte[] 32
+  [Security.Cryptography.RandomNumberGenerator]::Fill($secureBytes)
+  $env:FHAM_RENDER_SERVICE_TOKEN = ([Convert]::ToHexString($secureBytes)).ToLower()
+  Write-Host "Generated a temporary renderer token for this PowerShell session:" -ForegroundColor Yellow
+  Write-Host $env:FHAM_RENDER_SERVICE_TOKEN
+  Write-Host "Set this exact value as the Cloudflare Worker secret FHAM_RENDER_SERVICE_TOKEN." -ForegroundColor Yellow
+}
+
+if (-not (Test-Path "node_modules")) {
+  Write-Host "Installing workspace dependencies..."
+  npm install
+}
+
+Write-Host "Starting local Remotion renderer on http://127.0.0.1:8080 ..."
+$renderer = Start-Process -FilePath "npm.cmd" -ArgumentList @("run","serve","--workspace","@lesson-video-studio/renderer") -PassThru -NoNewWindow
+Start-Sleep -Seconds 8
+
+try {
+  $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/health" -TimeoutSec 5
+  if (-not $health.ok) { throw "Renderer health check failed." }
+} catch {
+  Stop-Process -Id $renderer.Id -Force -ErrorAction SilentlyContinue
+  throw "Renderer did not start. Check the npm output above. $($_.Exception.Message)"
+}
+
+Write-Host "Renderer is healthy. Starting Cloudflare Tunnel..." -ForegroundColor Green
+Write-Host "Keep this window open while rendering. Press Ctrl+C to stop the tunnel." -ForegroundColor Yellow
+cloudflared tunnel --url http://127.0.0.1:8080
