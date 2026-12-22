@@ -24,9 +24,12 @@ if (-not $env:FHAM_RENDER_SERVICE_TOKEN) {
   Write-Host "Set this exact value as the Cloudflare Worker secret FHAM_RENDER_SERVICE_TOKEN." -ForegroundColor Yellow
 }
 
-if (-not (Test-Path "node_modules")) {
-  Write-Host "Installing workspace dependencies..."
-  npm install
+# Always reconcile renderer workspace dependencies. node_modules may exist
+# from before the renderer's Express dependency was added.
+Write-Host "Checking/installing renderer workspace dependencies..."
+npm install --workspace @lesson-video-studio/renderer
+if ($LASTEXITCODE -ne 0) {
+  throw "npm could not install renderer dependencies. Fix the npm error above and retry."
 }
 
 Write-Host "Starting local Remotion renderer on http://127.0.0.1:8080 ..."
