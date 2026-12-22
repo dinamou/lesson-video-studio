@@ -10,5 +10,6 @@
     "directory": "apps/studio/.open-next/assets",
     "binding": "ASSETS"
   },
-  "previews": {}
+  "previews": {},
+  "preview_urls": true
 }
