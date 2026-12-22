@@ -1,36 +1,34 @@
-# Lesson Video Studio
+# FHAM AI Video Studio
 
-Standalone product for creating narrated, animated lesson videos. No FHAM dependency.
+Standalone AI-powered short-form video production studio for FHAM English, with a server-side integration endpoint for the FHAM learning platform.
 
-## Features in this starter
-- Modern editor UI with project title, storyboard, scene inspector and vertical preview.
-- Edit English narration and Moroccan Darija explanation separately.
-- Add scenes and choose visual styles.
-- Shared validated project schema with duration estimation.
-- Remotion renderer starter and local MP4 sample render.
+## Current features
+- Storyboard editor with editable scenes, English narration and Moroccan Darija explanation.
+- Local browser draft persistence and JSON project export.
+- AI storyboard generation and narration polishing through Claude or OpenAI.
+- Remotion-based MP4 rendering endpoint for portrait, square and landscape output.
+- FHAM platform project-import endpoint backed by Supabase.
+- Reusable starter storyboard and visual direction library.
 
 ## Requirements
-Node.js 20+ and npm 10+.
+- Node.js 20+
+- npm 10+
+- Install dependencies from the monorepo root with `npm install`.
 
-## Run
+## Run locally
 ```bash
-npm install
+cp .env.example apps/studio/.env.local
 npm run dev
 ```
 Open http://localhost:3000.
 
-## Render sample MP4
-```bash
-npm run render:sample
-```
-Output: `output/sample-lesson.mp4`.
+Add either `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` to enable custom AI storyboard generation and script polishing. Without a provider key, the storyboard endpoint creates a useful editable starter script.
 
-## Important current limitations
-This is the first runnable foundation. Browser draft saving is local only. AI generation, real TTS, illustration generation, authentication, database persistence, cloud queue and object storage are not connected yet. The Render button is currently a product UI action placeholder; the separate sample renderer is runnable after dependency install.
+## Render
+Use **Render video** in the studio. The Next.js server bundles the Remotion composition and returns an MP4. Rendering needs a Node.js server with writable temporary storage and sufficient memory/time; serverless hosts may require a dedicated render worker for longer videos.
 
-## Product decisions
-- English teaching narration followed by Moroccan Darija explanation; no overlapping voices by default.
-- MP4 output, portrait 1080×1920 at 30fps initially.
-- Duration adapts to actual narration/audio timing; do not force a fixed runtime.
-- 16:9 projection export is planned alongside portrait.
-- AI must flag missing lesson information instead of inventing source facts.
+## FHAM platform integration
+See [docs/FHAM_INTEGRATION.md](docs/FHAM_INTEGRATION.md). Apply the SQL migration in `supabase/migrations`, then configure `FHAM_INTEGRATION_TOKEN`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` on the server. FHAM's backend should call the authenticated project import endpoint; never expose the integration token or service-role key in browser code.
+
+## Planned provider connections
+ElevenLabs voice generation, Gemini visual generation, cloud asset storage, authenticated user workspaces, and a background render queue are not yet connected.
