@@ -1,5 +1,6 @@
 # FHAM AI Video Studio - local renderer launcher
-# Run from the repository root in Windows PowerShell.
+# Compatible with Windows PowerShell 5.1 and PowerShell 7.
+# Run from the repository root.
 $ErrorActionPreference = "Stop"
 
 if (-not (Test-Path "apps/renderer/src/server.ts")) {
@@ -15,8 +16,9 @@ if (-not (Get-Command cloudflared -ErrorAction SilentlyContinue)) {
 
 if (-not $env:FHAM_RENDER_SERVICE_TOKEN) {
   $secureBytes = New-Object byte[] 32
-  [Security.Cryptography.RandomNumberGenerator]::Fill($secureBytes)
-  $env:FHAM_RENDER_SERVICE_TOKEN = ([Convert]::ToHexString($secureBytes)).ToLower()
+  $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+  try { $rng.GetBytes($secureBytes) } finally { $rng.Dispose() }
+  $env:FHAM_RENDER_SERVICE_TOKEN = ([BitConverter]::ToString($secureBytes)).Replace("-", "").ToLowerInvariant()
   Write-Host "Generated a temporary renderer token for this PowerShell session:" -ForegroundColor Yellow
   Write-Host $env:FHAM_RENDER_SERVICE_TOKEN
   Write-Host "Set this exact value as the Cloudflare Worker secret FHAM_RENDER_SERVICE_TOKEN." -ForegroundColor Yellow
