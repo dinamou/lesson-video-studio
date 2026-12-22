@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, AudioLines, BookOpen, Check, ChevronDown, Clapperboard, Clock3, Film, FolderOpen, HelpCircle, Layers3, Mic2, Play, Plus, Settings2, Sparkles, Subtitles, WandSparkles, Zap } from "lucide-react";
 type Scene={id:string;type:string;title:string;en:string;ary:string;visual:string;seconds:number};
 const seed:Scene[]=[
@@ -8,9 +8,12 @@ const seed:Scene[]=[
 {id:"03",type:"EXAMPLE",title:"See it in context",en:"I have lost my keys. I cannot open the door now.",ary:"يعني ضيعت المفاتيح ومازال ما نقدرش نحل الباب دابا.",visual:"Illustrated scene",seconds:16},
 {id:"04",type:"PRACTICE",title:"Your turn",en:"Choose the correct form: She ___ finished her homework.",ary:"اختار الصيغة الصحيحة. واش نقولو has ولا have؟",visual:"Quiz reveal",seconds:14}];
 export default function Home(){
- const [scenes,setScenes]=useState(seed),[active,setActive]=useState("02"),[title,setTitle]=useState("Present Perfect: Experiences & Results"),[query,setQuery]=useState(""),[toast,setToast]=useState("");
+ const [scenes,setScenes]=useState(seed),[active,setActive]=useState("02"),[title,setTitle]=useState("Present Perfect: Experiences & Results"),[query,setQuery]=useState(""),[toast,setToast]=useState(""),[hydrated,setHydrated]=useState(false);
  const selected=scenes.find(s=>s.id===active)??scenes[0]; const total=useMemo(()=>scenes.reduce((n,s)=>n+s.seconds,0),[scenes]);
  const filtered=scenes.filter(s=>(s.title+s.type).toLowerCase().includes(query.toLowerCase()));
+ useEffect(()=>{try{const raw=localStorage.getItem("fham-video-project");if(raw){const saved=JSON.parse(raw);if(Array.isArray(saved.scenes)&&saved.scenes.length){setScenes(saved.scenes);setTitle(saved.title||"FHAM English video");setActive(saved.scenes[0].id);}}}catch{}setHydrated(true);},[]);
+ useEffect(()=>{if(!hydrated)return;const timer=window.setTimeout(()=>localStorage.setItem("fham-video-project",JSON.stringify({title,scenes,updatedAt:new Date().toISOString()})),500);return()=>window.clearTimeout(timer);},[hydrated,title,scenes]);
+
  function update(field:"title"|"en"|"ary"|"visual",value:string){setScenes(items=>items.map(s=>s.id===active?{...s,[field]:value}:s));}
  function addScene(){const id=String(Math.max(0,...scenes.map(s=>Number(s.id)))+1).padStart(2,"0");setScenes(items=>[...items,{id,type:"NEW SCENE",title:"New learning moment",en:"Write the English teaching narration here.",ary:"كتب الشرح بالدارجة هنا.",visual:"Kinetic typography",seconds:12}]);setActive(id);}
  function save(){localStorage.setItem("fham-video-project",JSON.stringify({title,scenes,updatedAt:new Date().toISOString()}));setToast("Draft saved in this browser");window.setTimeout(()=>setToast(""),2300);}
