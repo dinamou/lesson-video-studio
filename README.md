@@ -15,7 +15,7 @@ Standalone AI-powered short-form video production studio for FHAM English, with 
 - npm 10+
 - Install dependencies from the monorepo root with `npm install`.
 
-## Run locally
+## Deploy to Cloudflare Workers\n\nConfigure the Cloudflare Workers Builds project with repository root `/`, build command `npm run build:cloudflare`, and deploy command `npx wrangler deploy`. The OpenNext adapter writes the Worker bundle to `apps/studio/.open-next/worker.js`; the root `wrangler.jsonc` points to that output. Do not use `npx wrangler preview` as the deployment command.\n\nThe MP4 render API is a proxy to a dedicated Node.js Remotion render service; configure `FHAM_RENDER_SERVICE_URL` and `FHAM_RENDER_SERVICE_TOKEN` as Worker secrets after deploying that service. Remotion rendering is intentionally not executed inside the Cloudflare Worker.\n\n## Run locally
 ```bash
 cp .env.example apps/studio/.env.local
 npm run dev
