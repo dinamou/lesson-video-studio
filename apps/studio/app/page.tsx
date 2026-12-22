@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, AudioLines, BookOpen, Check, ChevronDown, CircleHelp, Clapperboard, Clock3, Film, FolderOpen, Layers3, Mic2, Play, Plus, Settings2, Sparkles, Subtitles, WandSparkles, Zap, ArrowUpRight, MoreHorizontal, Trash2, MonitorPlay, LayoutDashboard, Search, Bell, Download, Palette } from "lucide-react";
-type Scene={id:string;type:string;title:string;en:string;ary:string;visual:string;seconds:number};
+type Scene={id:string;type:string;title:string;en:string;ary:string;visual:string;seconds:number;visualPrompt?:string;visualUrl?:string;onScreenText?:string[];transition?:string};
 const seed:Scene[]=[
 {id:"01",type:"HOOK",title:"A surprising question",en:"Have you ever lost something important?",ary:"واش عمرك ضيعتي شي حاجة مهمة؟",visual:"Kinetic typography",seconds:8},
 {id:"02",type:"CONCEPT",title:"Present perfect",en:"We use the present perfect to talk about experiences and actions connected to the present.",ary:"كنستعملو هاد الزمن باش نهضرو على تجارب أو أفعال عندها علاقة بالحاضر.",visual:"Animated diagram",seconds:22},
@@ -11,7 +11,7 @@ export default function Home(){
  const [scenes,setScenes]=useState(seed),[active,setActive]=useState("02"),[title,setTitle]=useState("Present Perfect: Experiences & Results"),[idea,setIdea]=useState("Create an energetic 45-second Reel teaching the difference between present perfect and past simple, with relatable Moroccan examples, English narration and Darija explanations."),[toast,setToast]=useState(""),[hydrated,setHydrated]=useState(false),[tab,setTab]=useState("Projects"),[busyVisual,setBusyVisual]=useState(false);
  const selected=scenes.find(s=>s.id===active)??scenes[0];const total=useMemo(()=>scenes.reduce((n,s)=>n+s.seconds,0),[scenes]);
  useEffect(()=>{try{const raw=localStorage.getItem("fham-video-project");if(raw){const saved=JSON.parse(raw);if(Array.isArray(saved.scenes)&&saved.scenes.length){setScenes(saved.scenes);setTitle(saved.title||"FHAM English video");setActive(saved.scenes[0].id);}}}catch{}setHydrated(true)},[]);
- useEffect(()=>{if(!hydrated)return;const t=window.setTimeout(()=>localStorage.setItem("fham-video-project",JSON.stringify({title,scenes:scenes.map(({visualUrl,...scene}:any)=>scene),updatedAt:new Date().toISOString()})),500);return()=>window.clearTimeout(t)},[hydrated,title,scenes]);
+ useEffect(()=>{if(!hydrated)return;const t=window.setTimeout(()=>localStorage.setItem("fham-video-project",JSON.stringify({title,scenes:scenes.map(({visualUrl,...scene})=>scene),updatedAt:new Date().toISOString()})),500);return()=>window.clearTimeout(t)},[hydrated,title,scenes]);
  function update(field:"title"|"en"|"ary"|"visual",value:string){setScenes(items=>items.map(s=>s.id===active?{...s,[field]:value}:s))}
  function addScene(){const id=String(Math.max(0,...scenes.map(s=>Number(s.id)))+1).padStart(2,"0");setScenes(items=>[...items,{id,type:"NEW SCENE",title:"New learning moment",en:"Write the English teaching narration here.",ary:"كتب الشرح بالدارجة هنا.",visual:"Kinetic typography",seconds:12}]);setActive(id)}
  function save(){localStorage.setItem("fham-video-project",JSON.stringify({title,scenes:scenes.map(({visualUrl,...scene}:any)=>scene),updatedAt:new Date().toISOString()}));setToast("Draft saved in this browser");window.setTimeout(()=>setToast(""),2300)}
