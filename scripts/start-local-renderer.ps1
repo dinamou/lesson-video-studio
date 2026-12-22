@@ -32,33 +32,47 @@ if ($LASTEXITCODE -ne 0) {
   throw "npm could not install renderer dependencies. Fix the npm error above and retry."
 }
 
-Write-Host "Starting local Remotion renderer on http://127.0.0.1:8080 ..."
-$renderer = Start-Process -FilePath "npm.cmd" -ArgumentList @("run","serve","--workspace","@lesson-video-studio/renderer") -PassThru -NoNewWindow
-
-# Remotion/tsx can take longer than a few seconds to boot on Windows.
-# Poll health for up to 60 seconds instead of failing on the first slow start.
+# Reuse an already-running healthy renderer instead of launching a second
+# process on port 8080 (which would fail with EADDRINUSE).
 $healthy = $false
-$lastHealthError = "Renderer is still starting."
-for ($attempt = 1; $attempt -le 30; $attempt++) {
-  Start-Sleep -Seconds 2
-  try {
-    $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/health" -TimeoutSec 3
-    if ($health.ok) {
-      $healthy = $true
-      break
-    }
-    $lastHealthError = "Health endpoint responded but did not report ok."
-  } catch {
-    $lastHealthError = $_.Exception.Message
+try {
+  $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/health" -TimeoutSec 3
+  if ($health.ok) {
+    $healthy = $true
+    Write-Host "An existing renderer is already healthy on port 8080. Reusing it." -ForegroundColor Yellow
   }
+} catch {
+  $healthy = $false
 }
 
 if (-not $healthy) {
-  Write-Host "Renderer did not become healthy within 60 seconds." -ForegroundColor Red
-  Write-Host "Check the npm output above. Last health-check error: $lastHealthError" -ForegroundColor Yellow
-  Write-Host "If you can see 'FHAM Remotion renderer listening on 8080', test it manually with:" -ForegroundColor Yellow
-  Write-Host "Invoke-RestMethod http://127.0.0.1:8080/health"
-  throw "Renderer startup timed out. The renderer process has been left running for diagnosis."
+  Write-Host "Starting local Remotion renderer on http://127.0.0.1:8080 ..."
+  $renderer = Start-Process -FilePath "npm.cmd" -ArgumentList @("run","serve","--workspace","@lesson-video-studio/renderer") -PassThru -NoNewWindow
+
+  # Remotion/tsx can take longer than a few seconds to boot on Windows.
+  # Poll health for up to 60 seconds instead of failing on the first slow start.
+  $lastHealthError = "Renderer is still starting."
+  for ($attempt = 1; $attempt -le 30; $attempt++) {
+    Start-Sleep -Seconds 2
+    try {
+      $health = Invoke-RestMethod -Uri "http://127.0.0.1:8080/health" -TimeoutSec 3
+      if ($health.ok) {
+        $healthy = $true
+        break
+      }
+      $lastHealthError = "Health endpoint responded but did not report ok."
+    } catch {
+      $lastHealthError = $_.Exception.Message
+    }
+  }
+
+  if (-not $healthy) {
+    Write-Host "Renderer did not become healthy within 60 seconds." -ForegroundColor Red
+    Write-Host "Check the npm output above. Last health-check error: $lastHealthError" -ForegroundColor Yellow
+    Write-Host "If you can see 'FHAM Remotion renderer listening on 8080', test it manually with:" -ForegroundColor Yellow
+    Write-Host "Invoke-RestMethod http://127.0.0.1:8080/health"
+    throw "Renderer startup timed out. The renderer process has been left running for diagnosis."
+  }
 }
 
 Write-Host "Renderer is healthy. Starting Cloudflare Tunnel..." -ForegroundColor Green
