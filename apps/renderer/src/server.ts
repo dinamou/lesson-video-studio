@@ -1,0 +1,22 @@
+import express from "express";
+import {bundle} from "@remotion/bundler";
+import {renderMedia,selectComposition} from "@remotion/renderer";
+import path from "node:path";
+import os from "node:os";
+import fs from "node:fs/promises";
+import {randomUUID} from "node:crypto";
+const app=express();app.use(express.json({limit:"15mb"}));
+const port=Number(process.env.PORT||8080);const token=process.env.FHAM_RENDER_SERVICE_TOKEN;
+let servePromise:Promise<string>|null=null;
+async function getServeUrl(){if(!servePromise)servePromise=bundle({entryPoint:path.resolve(process.cwd(),"src/index.ts")});return servePromise;}
+app.get("/health",(_req,res)=>res.json({ok:true,service:"fham-remotion-renderer"}));
+app.post("/render",async(req,res)=>{if(token&&req.headers.authorization!=="Bearer "+token)return res.status(401).json({error:"Unauthorized"});
+const {title="FHAM English video",scenes,format="9:16"}=req.body||{};
+if(!Array.isArray(scenes)||!scenes.length||scenes.length>40)return res.status(400).json({error:"Provide between 1 and 40 scenes."});
+const fps=30,width=format==="16:9"?1920:1080,height=format==="16:9"?1080:1920;
+const safeScenes=scenes.map((s:any)=>({kind:String(s.type||"Scene"),title:String(s.title||"Learning moment"),english:String(s.en||""),darija:String(s.ary||""),durationSeconds:Math.max(3,Math.min(30,Number(s.seconds)||8)),visualUrl:typeof s.visualUrl==="string"&&s.visualUrl.startsWith("data:image/")?s.visualUrl:undefined,onScreenText:Array.isArray(s.onScreenText)?s.onScreenText.map(String).slice(0,5):[]}));
+const durationInFrames=safeScenes.reduce((n:any,s:any)=>n+s.durationSeconds*fps,0);const serveUrl=await getServeUrl();const composition=await selectComposition({serveUrl,id:"LessonVideo",inputProps:{title,scenes:safeScenes},width,height,fps,durationInFrames});
+const file=path.join(os.tmpdir(),randomUUID()+".mp4");await renderMedia({composition,serveUrl,codec:"h264",outputLocation:file,inputProps:{title,scenes:safeScenes}});
+const bytes=await fs.readFile(file);await fs.unlink(file).catch(()=>{});res.setHeader("Content-Type","video/mp4");res.setHeader("Content-Disposition",'attachment; filename="fham-english-video.mp4"');res.send(bytes);
+});
+app.listen(port,()=>console.log("FHAM Remotion renderer listening on "+port));
