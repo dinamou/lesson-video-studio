@@ -10,9 +10,11 @@
     "dev": "npm run dev --workspace @lesson-video-studio/studio",
     "build": "npm run build --workspace @lesson-video-studio/studio",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "render:sample": "npm run render:sample --workspace @lesson-video-studio/renderer"
+    "render:sample": "npm run render:sample --workspace @lesson-video-studio/renderer",
+    "build:cloudflare": "npm run build:cloudflare --workspace @lesson-video-studio/studio"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "wrangler": "^4.56.0"
   }
 }

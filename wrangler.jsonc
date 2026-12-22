@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lesson-video-studio",
+  "main": "apps/studio/.open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "apps/studio/.open-next/assets",
+    "binding": "ASSETS"
+  }
+}
